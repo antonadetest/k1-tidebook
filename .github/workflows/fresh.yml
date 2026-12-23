@@ -1,0 +1,9 @@
+name: fresh
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  fresh:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "::notice title=fresh::started on $GITHUB_REPOSITORY"
