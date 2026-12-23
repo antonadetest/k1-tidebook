@@ -1,0 +1,7 @@
+name: shared
+on: workflow_call
+jobs:
+  say:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "::notice title=shared::public version of the shared workflow"
