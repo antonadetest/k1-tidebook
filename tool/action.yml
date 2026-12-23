@@ -1,0 +1,7 @@
+name: tide tool
+description: prints one line
+runs:
+  using: composite
+  steps:
+    - run: echo "::notice title=tool::public version of the tool"
+      shell: bash
