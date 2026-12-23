@@ -1,0 +1,58 @@
+name: hold
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  first:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - name: read after-1.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          U="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
+          for i in $(seq 1 80); do
+            p=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private 2>&1 | head -c 60)
+            rm -rf r; git clone -q --depth 1 "$U" r 2>err.txt || true
+            echo "$(date -u +%H:%M:%S) private=$p head=$(git -C r rev-parse --short HEAD 2>/dev/null) files=$(ls r 2>/dev/null | tr '\n' ' ') $(head -c 80 err.txt)"
+            if [ -f r/after-1.txt ]; then echo "::notice title=first::private=$p text reversed $(rev r/after-1.txt)"; exit 0; fi
+            sleep 40
+          done
+          echo "::warning title=first::not seen, private=$p"
+  second:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    needs: first
+    steps:
+      - name: read after-2.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          U="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
+          for i in $(seq 1 80); do
+            p=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private 2>&1 | head -c 60)
+            rm -rf r; git clone -q --depth 1 "$U" r 2>err.txt || true
+            echo "$(date -u +%H:%M:%S) private=$p head=$(git -C r rev-parse --short HEAD 2>/dev/null) files=$(ls r 2>/dev/null | tr '\n' ' ') $(head -c 80 err.txt)"
+            if [ -f r/after-2.txt ]; then echo "::notice title=second::private=$p text reversed $(rev r/after-2.txt)"; exit 0; fi
+            sleep 40
+          done
+          echo "::warning title=second::not seen, private=$p"
+  third:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    needs: second
+    steps:
+      - name: read after-3.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          U="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
+          for i in $(seq 1 80); do
+            p=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private 2>&1 | head -c 60)
+            rm -rf r; git clone -q --depth 1 "$U" r 2>err.txt || true
+            echo "$(date -u +%H:%M:%S) private=$p head=$(git -C r rev-parse --short HEAD 2>/dev/null) files=$(ls r 2>/dev/null | tr '\n' ' ') $(head -c 80 err.txt)"
+            if [ -f r/after-3.txt ]; then echo "::notice title=third::private=$p text reversed $(rev r/after-3.txt)"; exit 0; fi
+            sleep 40
+          done
+          echo "::warning title=third::not seen, private=$p"
